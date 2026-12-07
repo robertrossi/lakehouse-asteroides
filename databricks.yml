@@ -1,0 +1,50 @@
+bundle:
+  name: lakehouse-asteroides
+
+resources:
+  jobs:
+    pipeline_asteroides:
+      name: pipeline_asteroides
+      max_concurrent_runs: 1
+      parameters:
+        - name: ano
+          default: "2025"
+        - name: extrair
+          default: "nao"
+      tasks:
+        # Bronze em paralelo: cada trimestre grava na sua própria pasta e tabela
+        - task_key: bronze_q1
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              trimestre: Q1
+        - task_key: bronze_q2
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              trimestre: Q2
+
+        # Silver encadeada com depends_on para evitar ConcurrentAppendException no MERGE
+        - task_key: silver_q1
+          depends_on: [{ task_key: bronze_q1 }]
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              trimestre: Q1
+        - task_key: silver_q2
+          depends_on: [{ task_key: bronze_q2 }, { task_key: silver_q1 }]
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              trimestre: Q2
+
+        # Gold: consolida as tabelas analíticas a partir da Silver
+        - task_key: gold
+          depends_on: [{ task_key: silver_q2 }]
+          notebook_task:
+            notebook_path: ./notebooks/04_gold.py
+
+targets:
+  dev:
+    mode: development
+    default: true
