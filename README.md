@@ -1,4 +1,7 @@
-# Lakehouse Medalhão — Monitoramento de Asteroides (NASA NeoWs)
+# NEO Risk Lakehouse: Relatório Executivo & Técnico (2025)
+
+Pipeline medalhão completo no **Databricks** sobre Objetos Próximos à Terra (NEOs) da API pública **NASA NeoWs**, com credenciais protegidas via **Databricks Secrets**, governança no **Unity Catalog**, **3 regras de Data Quality** do dado real, `MERGE` idempotente (`0 linhas na reexecução`), reconciliação de volumetria (`822 = 822 = 822`), orquestração como código via **Databricks Asset Bundles** (`databricks.yml`).
+
 
 ![Databricks](https://img.shields.io/badge/Databricks-Free%20Edition-FF3621?style=flat-square&logo=databricks&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -7,9 +10,11 @@
 ![Unity Catalog](https://img.shields.io/badge/Unity%20Catalog-Governan%C3%A7a-1B3139?style=flat-square)
 ![DAB](https://img.shields.io/badge/Databricks%20Asset%20Bundles-IaC-2EA44F?style=flat-square)
 
+
 Pipeline de Engenharia de Dados ponta a ponta construído no **Databricks** seguindo a arquitetura **Medalhão (Bronze, Silver e Gold)**, governado pelo **Unity Catalog**, versionado no **GitHub** e orquestrado como código via **Databricks Asset Bundles (DAB)**.
 
-**Links rápidos:** [Mapa de Evidências](#mapa-de-evid%C3%AAncias-requisitos-da-entrega) · [Arquitetura](#2-arquitetura-do-pipeline-e-orquestra%C3%A7%C3%A3o-databricksyml) · [Decisões de Engenharia](#3-decis%C3%B5es-de-engenharia-gr%C3%A3o-chave-vers%C3%A3o-escopo-e-data-quality) · [Insights de 2025](#4-principais-insights-e-reconcilia%C3%A7%C3%A3o-entre-camadas) · [Como Reproduzir](#7-como-reproduzir)
+**Links rápidos:** [Mapa de Evidências](#mapa-de-evid%C3%AAncias-requisitos-da-entrega) · [Arquitetura](#2-arquitetura-do-pipeline-e-orquestra%C3%A7%C3%A3o-databricksyml) · [Decisões de Engenharia](#3-decis%C3%B5es-de-engenharia-gr%C3%A3o-chave-vers%C3%A3o-escopo-e-data-quality) · [Insights de 2025](#4-principais-insights-e-reconcilia%C3%A7%C3%A3o-entre-camadas) · [Como Reproduzir](#7-como-reproduzir)·
+[relatório interativo publicado no GitHub Pages](https://robertrossi.github.io/lakehouse-asteroides/).
 
 ---
 
@@ -23,23 +28,22 @@ Pipeline de Engenharia de Dados ponta a ponta construído no **Databricks** segu
 
 | # | Requisito da Aula 5 | Onde conferir no repositório |
 | :-: | :--- | :--- |
-| **1** | Catálogo próprio, schemas e volumes | `notebooks/bronze_ingestao.ipynb` (Célula 1: `asteroides.bronze/silver/gold` + volumes `landing` e `checkpoints`) |
-| **2** | Extração para Landing conferida contra API | `notebooks/bronze_ingestao.ipynb` (conferência de `element_count` antes de gravar 26 JSONs = **822 eventos**) |
-| **3** | Bronze parametrizada (widget `trimestre`) | `notebooks/bronze_ingestao.ipynb` + `databricks.yml` (caminhos, checkpoints e tabelas derivados de `Q1`/`Q2`) |
-| **4** | Silver com contrato, `COMMENT` e `MERGE` idempotente | `notebooks/03_silver.ipynb` (`COMMENT` em todas as colunas + condição de versão no `MERGE`: 2º `MERGE` = **0 linhas mexidas**) |
-| **5** | Pelo menos 3 regras de Data Quality do dado real | `notebooks/03_silver.ipynb` (3 regras auditadas individualmente com contagem de violações e decisão escrita) |
-| **6** | Pelo menos 2 tabelas Gold com conferência | `notebooks/04_gold.ipynb` (`resumo_mensal_risco` e `ranking_asteroides_perigosos` + `COMMENT` + conferência **822 = 822 = 822**) |
+| **1** | Catálogo próprio, schemas e volumes | [`notebooks/bronze_ingestao.ipynb`](notebooks/bronze_ingestao.ipynb) (Célula 1: `asteroides.bronze/silver/gold` + volumes `landing` e `checkpoints`) |
+| **2** | Extração para Landing conferida contra API | [`notebooks/bronze_ingestao.ipynb`](notebooks/bronze_ingestao.ipynb) (conferência de `element_count` antes de gravar 26 JSONs = **822 eventos**) |
+| **3** | Bronze parametrizada (widget `trimestre`) | [`notebooks/bronze_ingestao.ipynb`](notebooks/bronze_ingestao.ipynb) + [`databricks.yml`](databricks.yml) (caminhos, checkpoints e tabelas derivados de `Q1`/`Q2`) |
+| **4** | Silver com contrato, `COMMENT` e `MERGE` idempotente | [`notebooks/03_silver.ipynb`](notebooks/03_silver.ipynb) (`COMMENT` em todas as colunas + condição de versão no `MERGE`: 2º `MERGE` = **0 linhas mexidas**) |
+| **5** | Pelo menos 3 regras de Data Quality do dado real | [`notebooks/03_silver.ipynb`](notebooks/03_silver.ipynb) (3 regras auditadas individualmente com contagem de violações e decisão escrita) |
+| **6** | Pelo menos 2 tabelas Gold com conferência | [`notebooks/04_gold.ipynb`](notebooks/04_gold.ipynb) (`resumo_mensal_risco` e `ranking_asteroides_perigosos` + `COMMENT` + conferência **822 = 822 = 822**) |
 | **7** | Repositório público com commits incrementais | Histórico Git na branch `main` (conectado via Databricks Git Folder) |
-| **8** | Job no bundle DAB com execução completa | `databricks.yml` (`pipeline_asteroides` com 5 tasks, parâmetros e `depends_on` — **5/5 `Succeeded`**) |
-| **9** | README completo (API, pergunta, grão, chave, versão, escopo) | Documentado nas seções abaixo |
-| **10** | Chave de API protegida (zero exposição no Git) | `dbutils.secrets.get(scope="nasa", key="api_key")` + `scripts/validate_repo.py` + `.gitignore` |
-
+| **8** | Job no bundle DAB com execução completa | [`databricks.yml`](databricks.yml) (`pipeline_asteroides` com 5 tasks, parâmetros e `depends_on` — **5/5 `Succeeded`**) |
+| **9** | README completo (API, pergunta, grão, chave, versão, escopo) | Seção [Decisões de Engenharia](#3-decis%C3%B5es-de-engenharia-gr%C3%A3o-chave-vers%C3%A3o-escopo-e-data-quality) abaixo |
+| **10** | Chave de API protegida (zero exposição no Git) | `dbutils.secrets.get(scope="nasa", key="api_key")` + [`scripts/validate_repo.py`](scripts/validate_repo.py) + [`.gitignore`](.gitignore) |
 ---
 
 ## 1. Fonte de Dados e Segurança
 
 - **API Utilizada:** [NASA NeoWs — Near Earth Object Web Service](https://api.nasa.gov/) (`/neo/rest/v1/feed`).
-- **Gestão de Credenciais:** Chave de API armazenada exclusivamente no **Databricks Secrets** (`scope="nasa"`, `key="api_key"`), sem exposição no código ou no histórico do Git (validado pelo script `scripts/validate_repo.py`).
+- **Gestão de Credenciais:** Chave de API armazenada exclusivamente no **Databricks Secrets** (`scope="nasa"`, `key="api_key"`), sem exposição no código ou no histórico do Git (validado pelo script [`scripts/validate_repo.py`](scripts/validate_repo.py)).
 - **Resiliência na Extração:** Requisições fatiadas em janelas de 7 dias (limite da API), com *backoff exponencial* para erros transitórios (`429` / `5xx`) e validação de contagem (`element_count`) antes da gravação byte a byte no volume `landing`.
 
 ---
@@ -85,12 +89,13 @@ flowchart LR
 ### Conferência de Volumetria (100% de retenção)
 
 | Camada / Tabela | Fatia Q1 | Fatia Q2 | Total Consolidado | Status |
-| :--- | :---: | :---: | :---: | :---: |
-| **Landing (JSONs vs. `element_count`)** | 13 arq. (413) | 13 arq. (409) | **26 arquivos (822)** | Conferido |
-| **Bronze (`neows_q1_raw` + `neows_q2_raw`)** | 13 linhas (413) | 13 linhas (409) | **26 linhas (822 eventos)** | Conferido |
-| **Silver (`asteroides.silver.aproximacoes`)** | 413 | 409 | **822 registros únicos** | 2º MERGE = 0 linhas |
-| **Gold (`resumo_mensal_risco` — soma)** | 413 | 409 | **822 aproximações** | Conferido (822 = 822) |
-| **Gold (`ranking_asteroides_perigosos`)** | 413 | 409 | **822 asteroides** | Conferido (822 = 822) |
+| :--- | :---: | :---: | :---: | :--- |
+| **Landing** ([`bronze_ingestao.ipynb`](notebooks/bronze_ingestao.ipynb) — JSONs vs. `element_count`) | 13 arq. (413) | 13 arq. (409) | **26 arquivos (822)** | Conferido |
+| **Bronze** ([`bronze_ingestao.ipynb`](notebooks/bronze_ingestao.ipynb) — `neows_q1_raw` + `neows_q2_raw`) | 13 linhas (413) | 13 linhas (409) | **26 linhas (822 eventos)** | Conferido |
+| **Silver** ([`03_silver.ipynb`](notebooks/03_silver.ipynb) — `asteroides.silver.aproximacoes`) | 413 | 409 | **822 registros únicos** | [2º MERGE = 0 linhas](docs/images/silver_merge_0_linhas.png) |
+| **Gold** ([`04_gold.ipynb`](notebooks/04_gold.ipynb) — `resumo_mensal_risco`) | 413 | 409 | **822 aproximações** | [Conferido (822 = 822)](docs/images/gold_reconciliacao_822.png) |
+| **Gold** ([`04_gold.ipynb`](notebooks/04_gold.ipynb) — `ranking_asteroides_perigosos`) | 413 | 409 | **822 asteroides** | [Conferido (822 = 822)](docs/images/gold_reconciliacao_822.png) |
+
 
 ### Destaques Analíticos (1º Semestre de 2025)
 - **Volume e Periculosidade:** Foram registradas **822 aproximações** entre janeiro e junho de 2025 (pico em janeiro com **147** eventos), das quais **89 (10,8%)** são classificadas pela NASA como potencialmente perigosas.
@@ -162,3 +167,17 @@ lakehouse-asteroides/
 ├── LICENSE
 └── README.md
 ```
+
+
+---
+
+## Fontes e Atribuição
+
+- **NASA NeoWs (Near Earth Object Web Service) API:** https://api.nasa.gov/
+- **Atribuição de Dados:** Dados públicos fornecidos pelo *Center for Near-Earth Object Studies* (CNEOS / NASA Jet Propulsion Laboratory).
+
+---
+
+## Autor
+
+[Robert Rossi](https://github.com/robertrossi)

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEO Risk Lakehouse: Relatório Executivo &amp; Técnico (2025)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-border: #1f2a44;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 4rem; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--card-border);
+      padding: 2.5rem 1.5rem;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    h1 { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); margin-top: 0.4rem; max-width: 780px; font-size: 0.98rem; }
+    .subtitle code {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+    .btn-repo {
+      background: var(--accent);
+      color: #0b0f19;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      transition: opacity 0.2s;
+    }
+    .btn-repo:hover { opacity: 0.9; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--card-border); margin: 2rem 0 1.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.75rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 2rem; font-weight: 800; margin: 0.35rem 0; color: #fff; }
+    .kpi-foot { font-size: 0.82rem; color: var(--success); }
+    .kpi-foot.danger { color: var(--danger); }
+
+    /* Charts */
+    .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; margin-bottom: 1.75rem; }
+    @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.4rem;
+    }
+    .panel h2 { font-size: 1.08rem; margin-bottom: 0.25rem; }
+    .panel p.desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+
+    /* Table & Filters */
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    input[type="text"], select {
+      background: #0b0f19;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input[type="text"] { flex: 1; min-width: 220px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-critico { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .pill-alto { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+
+    /* Evidence Gallery */
+    .evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    .evidence-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .evidence-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .evidence-card img { width: 100%; height: 210px; object-fit: cover; display: block; border-bottom: 1px solid var(--card-border); }
+    .evidence-body { padding: 1rem; }
+    .evidence-body h3 { font-size: 0.98rem; margin-bottom: 0.3rem; }
+    .evidence-body p { font-size: 0.84rem; color: var(--muted); }
+
+    /* Lightbox Modal */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      z-index: 1000; justify-content: center; align-items: center; padding: 1.5rem;
+    }
+    .modal.open { display: flex; }
+    .modal img { max-width: 95%; max-height: 90vh; border-radius: 8px; border: 1px solid var(--card-border); }
+    .modal-close {
+      position: fixed; top: 1.2rem; right: 1.5rem; background: var(--card); color: #fff;
+      border: 1px solid var(--card-border); border-radius: 8px; padding: 0.5rem 0.9rem;
+      font-weight: 700; cursor: pointer;
+    }
+
+    /* Pipeline Flow */
+    .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .flow-step {
+      background: #0b0f19;
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .flow-step h4 { font-size: 0.95rem; color: var(--accent); margin-bottom: 0.35rem; }
+    .flow-step p { font-size: 0.84rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-top">
+      <div>
+        <h1>NEO Risk Lakehouse: Relatório Executivo &amp; Técnico (2025)</h1>
+        <p class="subtitle">
+          Pipeline medalhão completo no Databricks sobre Objetos Próximos à Terra (NEOs) da API pública NASA NeoWs,
+          com governança no Unity Catalog, 3 regras de Data Quality do dado real, <code>MERGE</code> idempotente,
+          reconciliação de volumetria (<code>822 = 822 = 822</code>) e painel interativo em 4 abas.
+        </p>
+        <div class="badges">
+          <span class="badge">Databricks Serverless</span>
+          <span class="badge">Delta Lake + CDF</span>
+          <span class="badge">Unity Catalog</span>
+          <span class="badge">DAB (5/5 Tasks Succeeded)</span>
+          <span class="badge">100% Reconciliado (822 = 822)</span>
+        </div>
+      </div>
+      <a class="btn-repo" href="https://github.com/robertrossi/lakehouse-asteroides" target="_blank">Ver Código no GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('visao-geral', this)">1. Visão Geral &amp; Séries Mensais</button>
+    <button class="tab-btn" onclick="openTab('ranking', this)">2. Ranking de Risco (Gold)</button>
+    <button class="tab-btn" onclick="openTab('evidencias', this)">3. Evidências do Databricks (Zoom)</button>
+    <button class="tab-btn" onclick="openTab('arquitetura', this)">4. Engenharia &amp; Data Quality</button>
+  </div>
+
+  <!-- TAB 1: VISÃO GERAL -->
+  <section id="visao-geral" class="tab-content active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Aproximações Únicas (Silver/Gold)</div>
+        <div class="kpi-value">822</div>
+        <div class="kpi-foot">✓ 100% retido (Q1: 413 · Q2: 409)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Potencialmente Perigosos (PHA)</div>
+        <div class="kpi-value">89</div>
+        <div class="kpi-foot danger">10,83% do total monitorado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pico Mensal de Eventos</div>
+        <div class="kpi-value">147</div>
+        <div class="kpi-foot">Janeiro/2025 (20 perigosos)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Alerta Nível Crítico</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-foot danger">PHA = true e distância ≤ 10 LD</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="panel">
+        <h2>Frequência Mensal de Aproximações (<code>gold.resumo_mensal_risco</code>)</h2>
+        <p class="desc">Comparativo entre total de aproximações registradas e objetos potencialmente perigosos (Jan–Jun/2025).</p>
+        <canvas id="chartMensal" height="120"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Distribuição por Trimestre e Risco</h2>
+        <p class="desc">Proporção de objetos não perigosos vs. potencialmente perigosos (822 registros).</p>
+        <canvas id="chartRisco" height="210"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Tabela Consolidada — <code>asteroides.gold.resumo_mensal_risco</code></h2>
+      <p class="desc">Reconciliação mensal exata contra os 822 registros únicos da camada Silver.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ano-Mês</th>
+              <th>Trimestre</th>
+              <th>Total Aproximações</th>
+              <th>Asteroides Distintos</th>
+              <th>Potencialmente Perigosos</th>
+              <th>% Perigosos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>2025-01</strong></td><td>Q1</td><td>147</td><td>147</td><td>20</td><td>13,61%</td></tr>
+            <tr><td><strong>2025-02</strong></td><td>Q1</td><td>133</td><td>133</td><td>11</td><td>8,27%</td></tr>
+            <tr><td><strong>2025-03</strong></td><td>Q1</td><td>133</td><td>133</td><td>12</td><td>9,02%</td></tr>
+            <tr><td><strong>2025-04</strong></td><td>Q2</td><td>132</td><td>132</td><td>16</td><td>12,12%</td></tr>
+            <tr><td><strong>2025-05</strong></td><td>Q2</td><td>141</td><td>141</td><td>14</td><td>9,93%</td></tr>
+            <tr><td><strong>2025-06</strong></td><td>Q2</td><td>136</td><td>136</td><td>16</td><td>11,76%</td></tr>
+            <tr style="background: rgba(56,189,248,0.08); font-weight:700;">
+              <td>TOTAL</td><td>Q1 + Q2</td><td>822</td><td>822</td><td>89</td><td>10,83%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: RANKING DE RISCO -->
+  <section id="ranking" class="tab-content">
+    <div class="panel">
+      <h2>Top 15 Asteroides por Proximidade e Risco (<code>gold.ranking_asteroides_perigosos</code>)</h2>
+      <p class="desc">Filtre por nível de alerta operacional ou pesquise pelo nome / <code>neo_id</code>.</p>
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="Buscar por nome (ex: 2008 DG5) ou neo_id..." onkeyup="filterTable()" />
+        <select id="alertaFilter" onchange="filterTable()">
+          <option value="TODOS">Todos os Níveis de Alerta</option>
+          <option value="Crítico">Apenas Crítico</option>
+          <option value="Alto">Apenas Alto</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="rankingTable">
+          <thead>
+            <tr>
+              <th>Ranking</th>
+              <th>NEO ID</th>
+              <th>Nome do Asteroide</th>
+              <th>Nível de Alerta</th>
+              <th>Potencialmente Perigoso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>#1</td><td><code>2424482</code></td><td><strong>424482 (2008 DG5)</strong></td><td><span class="pill pill-critico">Crítico</span></td><td>true</td></tr>
+            <tr><td>#2</td><td><code>2535844</code></td><td><strong>535844 (2015 BY310)</strong></td><td><span class="pill pill-critico">Crítico</span></td><td>true</td></tr>
+            <tr><td>#3</td><td><code>3989144</code></td><td><strong>(2020 BC6)</strong></td><td><span class="pill pill-critico">Crítico</span></td><td>true</td></tr>
+            <tr><td>#4</td><td><code>3124996</code></td><td>(2002 JX8)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#5</td><td><code>2612356</code></td><td>612356 (2002 JX8)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#6</td><td><code>2462959</code></td><td>462959 (2011 DU)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#7</td><td><code>3692751</code></td><td>(2014 TN17)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#8</td><td><code>3145512</code></td><td>(2003 AY2)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#9</td><td><code>2793349</code></td><td>793349 (2003 AY2)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#10</td><td><code>2387746</code></td><td>387746 (2003 MH4)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#11</td><td><code>2390725</code></td><td>390725 (2003 HB)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#12</td><td><code>3038472</code></td><td>(2000 LF3)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#13</td><td><code>3152317</code></td><td>(2003 GQ22)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#14</td><td><code>2137126</code></td><td>137126 (1999 CF9)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+            <tr><td>#15</td><td><code>2434633</code></td><td>434633 (2005 WB1)</td><td><span class="pill pill-alto">Alto</span></td><td>true</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EVIDÊNCIAS DO DATABRICKS -->
+  <section id="evidencias" class="tab-content">
+    <div class="panel" style="margin-bottom: 1.25rem;">
+      <h2>Evidências Reais de Execução no Databricks (Clique para ampliar)</h2>
+      <p class="desc">Capturas de tela extraídas diretamente das execuções do Job DAB, do histórico Delta (DESCRIBE HISTORY) e da conferência Gold.</p>
+    </div>
+    <div class="evidence-grid">
+      <div class="evidence-card" onclick="openModal('images/job_5_tasks_verdes.png')">
+        <img src="images/job_5_tasks_verdes.png" alt="Job DAB 5 tasks verdes" />
+        <div class="evidence-body">
+          <h3>1. Orquestração DAB (5/5 Succeeded)</h3>
+          <p>Execução completa do <code>pipeline_asteroides</code> com Bronze em paralelo e Silver/Gold encadeadas.</p>
+        </div>
+      </div>
+      <div class="evidence-card" onclick="openModal('images/silver_merge_0_linhas.png')">
+        <img src="images/silver_merge_0_linhas.png" alt="Idempotência MERGE Silver" />
+        <div class="evidence-body">
+          <h3>2. Idempotência na Silver (0 linhas mexidas)</h3>
+          <p>Reexecução do <code>MERGE INTO</code> com condição de versão comprovada no <code>DESCRIBE HISTORY</code>.</p>
+        </div>
+      </div>
+      <div class="evidence-card" onclick="openModal('images/gold_reconciliacao_822.png')">
+        <img src="images/gold_reconciliacao_822.png" alt="Reconciliação Gold 822" />
+        <div class="evidence-body">
+          <h3>3. Reconciliação Silver vs. Gold (822 = 822)</h3>
+          <p>Conferência automatizada garantindo zero perda ou duplicidade entre camadas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ARQUITETURA -->
+  <section id="arquitetura" class="tab-content">
+    <div class="panel">
+      <h2>Arquitetura Medalhão, Contratos e Governança</h2>
+      <p class="desc">Decisões técnicas aplicadas no repositório <code>lakehouse-asteroides</code>.</p>
+      <div class="flow">
+        <div class="flow-step">
+          <h4>1. Landing &amp; Secrets</h4>
+          <p>Chave NASA isolada em <code>dbutils.secrets.get("nasa", "api_key")</code>. 26 arquivos JSON conferidos contra <code>element_count</code> (822 eventos).</p>
+        </div>
+        <div class="flow-step">
+          <h4>2. Bronze (Auto Loader)</h4>
+          <p>Notebook único parametrizado por widget <code>trimestre</code> (Q1 e Q2 em paralelo) com checkpoints isolados no Unity Catalog.</p>
+        </div>
+        <div class="flow-step">
+          <h4>3. Silver (MERGE + DQ)</h4>
+          <p>Grão <code>(neo_id, data_aproximacao)</code>, 3 regras de Data Quality (0 violações), Change Data Feed ativo e 2º MERGE com 0 linhas afetadas.</p>
+        </div>
+        <div class="flow-step">
+          <h4>4. Gold &amp; DAB IaC</h4>
+          <p>2 tabelas analíticas documentadas com <code>COMMENT</code>, reconciliadas (822 = 822 = 822) e implantadas via <code>databricks.yml</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Lightbox -->
+<div id="imgModal" class="modal" onclick="closeModal()">
+  <button class="modal-close" onclick="closeModal()">Fechar ✕</button>
+  <img id="modalImg" src="" alt="Evidência ampliada" />
+</div>
+
+<script>
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function openModal(src) {
+    document.getElementById('modalImg').src = src;
+    document.getElementById('imgModal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('imgModal').classList.remove('open');
+  }
+
+  function filterTable() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const alerta = document.getElementById('alertaFilter').value;
+    const rows = document.querySelectorAll('#rankingTable tbody tr');
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      const rowAlerta = row.cells[3].innerText.trim();
+      const matchText = text.includes(query);
+      const matchAlerta = (alerta === 'TODOS' || rowAlerta === alerta);
+      row.style.display = (matchText && matchAlerta) ? '' : 'none';
+    });
+  }
+
+  // Chart 1: Frequência Mensal
+  new Chart(document.getElementById('chartMensal'), {
+    type: 'bar',
+    data: {
+      labels: ['2025-01 (Q1)', '2025-02 (Q1)', '2025-03 (Q1)', '2025-04 (Q2)', '2025-05 (Q2)', '2025-06 (Q2)'],
+      datasets: [
+        {
+          label: 'Total de Aproximações',
+          data: [147, 133, 133, 132, 141, 136],
+          backgroundColor: 'rgba(56, 189, 248, 0.75)',
+          borderColor: '#38bdf8',
+          borderWidth: 1,
+          borderRadius: 6
+        },
+        {
+          label: 'Potencialmente Perigosos (PHA)',
+          data: [20, 11, 12, 16, 14, 16],
+          backgroundColor: 'rgba(239, 68, 68, 0.85)',
+          borderColor: '#ef4444',
+          borderWidth: 1,
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#e2e8f0' } } },
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+      }
+    }
+  });
+
+  // Chart 2: Proporção de Risco
+  new Chart(document.getElementById('chartRisco'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Não Perigosos (733)', 'Potencialmente Perigosos (89)'],
+      datasets: [{
+        data: [733, 89],
+        backgroundColor: ['#38bdf8', '#ef4444'],
+        borderColor: '#131a2a',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0' } } }
+    }
+  });
+</script>
+</body>
+</html>
