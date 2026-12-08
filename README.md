@@ -46,18 +46,17 @@ Pipeline de Engenharia de Dados ponta a ponta construído no **Databricks** segu
 
 ## 2. Arquitetura do Pipeline e Orquestração (`databricks.yml`)
 
-```mermaid
 flowchart LR
-    A[Databricks Secrets<br/>nasa / api_key] --> B[API NASA NeoWs<br/>/neo/rest/v1/feed]
-    B --> C[(Volume Landing<br/>26 JSONs · 822 eventos)]
-    C --> D1[bronze_q1<br/>Auto Loader · 413]
-    C --> D2[bronze_q2<br/>Auto Loader · 409]
-    D1 --> E1[silver_q1<br/>MERGE · 413]
-    D2 --> E2[silver_q2<br/>MERGE · +409]
+    A["Databricks Secrets<br/>nasa / api_key"] --> B["API NASA NeoWs<br/>/neo/rest/v1/feed"]
+    B --> C[("Volume Landing<br/>26 JSONs · 822 eventos")]
+    C --> D1["bronze_q1<br/>Auto Loader · 413"]
+    C --> D2["bronze_q2<br/>Auto Loader · 409"]
+    D1 --> E1["silver_q1<br/>MERGE · 413"]
+    D2 --> E2["silver_q2<br/>MERGE · +409"]
     E1 --> E2
-    E2 --> F[(asteroides.silver.aproximacoes<br/>822 registros únicos)]
-    F --> G1[(gold.resumo_mensal_risco<br/>6 meses · soma = 822)]
-    F --> G2[(gold.ranking_asteroides_perigosos<br/>822 classificados)]
+    E2 --> F[("asteroides.silver.aproximacoes<br/>822 registros únicos")]
+    F --> G1[("gold.resumo_mensal_risco<br/>6 meses · soma = 822")]
+    F --> G2[("gold.ranking_asteroides_perigosos<br/>822 classificados")]
 
     Orquestração como Código (databricks.yml):bronze_q1 e bronze_q2 executam em paralelo, cada uma com seu próprio diretório e checkpoint isolado (prevenindo LOCATION_OVERLAP).silver_q1 e silver_q2 executam em sequência (depends_on) para evitar conflitos de concorrência (ConcurrentAppendException) durante o MERGE INTO na mesma tabela Delta.gold consolida e reconcilia as duas tabelas analíticas após a conclusão da Silver.3. Decisões de Engenharia (Grão, Chave, Versão, Escopo e Data Quality)Grão da Silver: Uma linha por aproximação única de um asteroide na Terra (neo_id + data_aproximacao).Chave Natural, Versão e Idempotência: Chave primária lógica (neo_id, data_aproximacao). Na deduplicação (Window.partitionBy) e no MERGE INTO, aplica-se a condição source.timestamp_aproximacao_ms > target.timestamp_aproximacao_ms com Change Data Feed (delta.enableChangeDataFeed = true) ativo. Na reexecução idempotente, o MERGE registra 0 linhas afetadas (num_affected_rows = 0, num_updated_rows = 0, num_inserted_rows = 0).Decisão de Escopo: Preservadas todas as 822 aproximações válidas registradas no feed da NASA para Q1 e Q2 de 2025 na Silver; a classificação em faixas de alerta operacional (Crítico, Alto, Moderado, Baixo) é aplicada na camada Gold.Regras de Data Quality (Silver):Integridade de Chave: neo_id IS NOT NULL e data_aproximacao IS NOT NULL — 0 violações (Q1 e Q2).Plausibilidade Física: diametro_max_km > 0 e velocidade_relativa_km_s > 0 — 0 violações (Q1 e Q2).Plausibilidade Orbital: distancia_minima_km > 0 — 0 violações (Q1 e Q2).Ação tomada: Registros que violarem qualquer uma das 3 regras são descartados antes do MERGE e contabilizados no log de auditoria.4. Principais Insights e Reconciliação entre CamadasConferência de Volumetria (100% de retenção)Camada / TabelaFatia Q1Fatia Q2Total ConsolidadoStatusLanding (JSONs vs. element_count)13 arq. (413)13 arq. (409)26 arquivos (822)ConferidoBronze (neows_q1_raw + neows_q2_raw)13 linhas (413)13 linhas (409)26 linhas (822 eventos)ConferidoSilver (asteroides.silver.aproximacoes)413409822 registros únicos2º MERGE = 0 linhasGold (resumo_mensal_risco — soma)413409822 aproximaçõesConferido (822 = 822)Gold (ranking_asteroides_perigosos)413409822 asteroidesConferido (822 = 822)Destaques Analíticos (1º Semestre de 2025)Volume e Periculosidade: Foram registradas 822 aproximações entre janeiro e junho de 2025 (pico em janeiro com 147 eventos), das quais 89 (10,8%) são classificadas pela NASA como potencialmente perigosas.Top 3 Asteroides em Nível Crítico (potencialmente_perigoso = true e distância $\le 10$ distâncias lunares):424482 (2008 DG5) (neo_id: 2424482)535844 (2015 BY310) (neo_id: 2535844)(2020 BC6) (neo_id: 3989144)5. Evidências de Execução (Job DAB, Idempotência e Reconciliação)Orquestração via Databricks Asset Bundle (5/5 Succeeded)Idempotência do MERGE na Silver (0 linhas mexidas + DESCRIBE HISTORY)Reconciliação de Volumetria Silver vs. Gold (822 = 822 = 822)6. Limitações ConhecidasRecorte Temporal: O pipeline processa o primeiro semestre de 2025 (Q1 e Q2), podendo ser expandido para Q3 e Q4 apenas adicionando as respectivas tasks no databricks.yml.Natureza Orbital: Os valores de distância mínima e velocidade relativa refletem as efemérides calculadas pelo JPL/NASA na data da extração.7. Como ReproduzirBash# 1. Configurar credencial da NASA no Databricks Secrets
 databricks secrets create-scope nasa -p lakehouse
